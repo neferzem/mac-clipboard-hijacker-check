@@ -2,7 +2,7 @@
 
 A **read-only** check for a macOS *clipboard hijacker* — malware that silently swaps a crypto wallet address the moment you paste it, so your money goes to the attacker instead of where you meant.
 
-It only looks and reports. **It never deletes, moves, or changes anything.** Safe to run, safe to read, safe to share.
+It only looks and reports. It makes **no changes to your files or system** — the one thing it touches is the clipboard, which it uses for a moment to run the test and then restores (even if you interrupt it). Safe to run, safe to read, safe to share.
 
 > Built after a real incident: a clipper sitting on a Mac for two months swapped a USDT address on paste and redirected the transfer. The money was gone before anything looked wrong. This is the check I wish I'd run *before* sending.
 
@@ -64,7 +64,8 @@ Then: *"check my Mac for a clipboard hijacker."* `SKILL.md` tells the agent when
 
 ## Trust & limits
 
-- **Read-only.** No deletions, no system changes. Read `scan.sh` (it's ~200 lines, commented) or have your AI read it — don't take my word for it.
+- **No file or system changes.** It doesn't delete, move, or modify anything on disk. It does briefly write to the clipboard during the swap test and restores your original right after (including on Ctrl-C). Read `scan.sh` (it's ~250 lines, commented) or have your AI read it — don't take my word for it.
+- **Honest about gaps.** If the clipboard can't be tested (headless/SSH/sandbox session), it says `INCONCLUSIVE` and tells you to re-run in a real desktop Terminal — it won't cry wolf.
 - It does **not** print your clipboard contents, secrets, or attacker data into the terminal.
 - This is a targeted detector, **not a full antivirus**. A `CLEAN` result means *these* checks found nothing — keep good hygiene: copy → paste → verify the **full** address before every transfer, and re-run after reboots.
 

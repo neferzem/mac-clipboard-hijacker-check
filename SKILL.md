@@ -9,7 +9,7 @@ description: Use when checking a Mac for a clipboard hijacker / crypto address-s
 
 A **clipboard hijacker** (clipper) is malware that watches everything you copy and, the instant you paste something that looks like a crypto wallet address, silently swaps it for the attacker's address. Your money goes to them. It is almost impossible to notice by eye.
 
-This skill runs **read-only** checks on a Mac to detect such malware. It never deletes or quarantines anything — it only looks and reports, so it is safe to run and safe to share.
+This skill runs checks on a Mac to detect such malware and makes **no changes to files or system state**. The one thing it touches is the clipboard — the behavioral test writes test data for a moment and restores the original (including on interrupt). It only looks and reports, so it is safe to run and safe to share.
 
 The core test is **behavioral**: copy several known crypto addresses, paste them back, and see if any got changed. This catches a clipper regardless of which malware family it belongs to. The scan then adds targeted persistence and indicator checks.
 
@@ -39,7 +39,7 @@ The script saves your current clipboard, runs the tests, restores the clipboard,
 | **Hidden payload folders** | Folders like `~/Library/Application Support/.com.apple.accountsd` or `.com.apple.metadata.mds` — Apple does not hide its own folders with a leading dot. |
 | **Fake-Apple persistence** | LaunchDaemon/Agent plists with Apple-looking labels but `ProgramArguments` pointing into a user/hidden path, or containing `osascript`, `curl`, `/bin/bash -c`, `launchctl asuser`, base64. |
 | **Known indicators (IOCs)** | Names seen in this AMOS-style "macSync" case: `AccountsHelper`, fake user-space `mdworker_shared`, labels `com.apple.accountsd.helper`, `com.apple.metadata.mds.worker`. |
-| **launchctl services** | The two known malicious labels still loaded as system services. |
+| **launchctl services** | The two known malicious labels still loaded as user (gui) or system services. |
 
 ## If something is flagged
 
@@ -58,6 +58,7 @@ The script saves your current clipboard, runs the tests, restores the clipboard,
 
 ## Notes for the reading agent
 
-- Keep every action **read-only**. Never delete, move, unload, or modify system state from this skill.
+- Make **no file or system changes**: never delete, move, unload, or modify system state. The one allowed write is the temporary clipboard test, which must restore the original clipboard (the script does this, including on interrupt).
+- If the clipboard round-trip fails (sandbox/headless/no GUI session), report the clipboard test as INCONCLUSIVE — never as a swap/infection.
 - Never print recovered secret values, attacker config contents, or full clipboard contents in chat — report findings as paths/labels/verdicts only.
 - The behavioral clipboard test temporarily overwrites the pasteboard; always restore it (the script does this).
